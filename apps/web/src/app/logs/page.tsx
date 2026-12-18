@@ -8,10 +8,17 @@ import { Pagination } from '../../components/ui/Pagination';
 import { Spinner } from '../../components/ui/Spinner';
 import { Card } from '../../components/ui/Card';
 import { api } from '../../lib/api';
+import { LogFiltersValue } from '../../components/logs/LogFilters';
 
 export default function LogsPage() {
   const [page, setPage] = useState(1);
-  const [filters, setFilters] = useState({});
+  const [filters, setFilters] = useState<LogFiltersValue>({
+    service: '',
+    statusCode: '',
+    search: '',
+    from: '',
+    to: '',
+  });
   const limit = 10;
 
   const servicesQuery = useQuery({
@@ -32,7 +39,7 @@ export default function LogsPage() {
     },
   });
 
-  const logs = logsQuery.data?.data || [];
+  const logs = logsQuery.data?.logs || [];
   const meta = logsQuery.data?.meta || { page: 1, limit: 10, total: 0, pages: 1 };
 
   return (
@@ -43,7 +50,13 @@ export default function LogsPage() {
         <Spinner />
       ) : (
         <>
-          <LogFilters onFilterChange={setFilters} services={servicesQuery.data || []} />
+          <LogFilters
+            onFilterChange={(newFilters) => {
+              setFilters(newFilters);
+              setPage(1);
+            }}
+            services={servicesQuery.data || []}
+          />
           
           {logsQuery.isLoading ? (
             <Spinner />

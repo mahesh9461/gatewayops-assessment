@@ -1,6 +1,11 @@
 import { db } from '../config/database';
 import { RateLimitViolation } from '../types';
 
+export function calculateRequestsPerMinute(totalRequests: number, windowSeconds: number): number {
+  const requestsPerMinute = (totalRequests * 60) / windowSeconds;
+  return Math.round(requestsPerMinute * 100) / 100;
+}
+
 export class RateLimitsRepository {
   async getSummary(from?: string, to?: string): Promise<any> {
     let query = db('rate_limit_violations');
@@ -15,13 +20,14 @@ export class RateLimitsRepository {
       requestsQuery = requestsQuery.whereBetween('window_start', [from, to]);
     }
     const requestsResult = await requestsQuery.sum('request_count').first() as any;
-    const totalRequests = requestsResult.sum || 0;
+    const totalRequests = Number(requestsResult.sum ?? 0);
 
     const windowSeconds = from && to 
       ? (new Date(to).getTime() - new Date(from).getTime()) / 1000
       : 3600;
-    const totalMinutes = Math.floor(windowSeconds / 60);
-    const rpm = totalMinutes > 0 ? Math.floor(totalRequests / totalMinutes) : 0;
+    const rpm = windowSeconds > 0
+      ? calculateRequestsPerMinute(totalRequests, windowSeconds)
+      : 0;
 
     return {
       total_violations: totalViolations.count,

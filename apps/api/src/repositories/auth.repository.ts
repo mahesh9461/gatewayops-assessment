@@ -1,6 +1,15 @@
 import { db } from '../config/database';
 import { AuthEvent } from '../types';
 import { PaginationMeta } from '../dto/pagination.dto';
+import { LOGIN_FAILURE_EVENT_TYPES } from '../constants/authEvents';
+
+export function createLoginFailureQuery(from?: string, to?: string) {
+  let query = db('auth_events').whereIn('event_type', LOGIN_FAILURE_EVENT_TYPES);
+  if (from && to) {
+    query = query.whereBetween('created_at', [from, to]);
+  }
+  return query;
+}
 
 export class AuthRepository {
   async getStats(from?: string, to?: string): Promise<any> {
@@ -10,11 +19,7 @@ export class AuthRepository {
     }
     const successResult = await successQuery.count('*').first() as any;
 
-    let failureQuery = db('auth_events').where('event_type', 'login_failure');
-    if (from && to) {
-      failureQuery = failureQuery.whereBetween('created_at', [from, to]);
-    }
-    const failureResult = await failureQuery.count('*').first() as any;
+    const failureResult = await createLoginFailureQuery(from, to).count('*').first() as any;
 
     let invalidQuery = db('auth_events').where('event_type', 'token_invalid');
     if (from && to) {
