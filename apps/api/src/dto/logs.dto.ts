@@ -1,4 +1,5 @@
 import { ApiLog } from '../types';
+import { PaginationMeta } from './pagination.dto';
 
 export interface LogsQueryParams {
   page?: number;
@@ -12,4 +13,9 @@ export interface LogsQueryParams {
 
 export interface LogResponse extends ApiLog {
   service_name?: string;
+}
+
+export interface LogsPageResponse {
+  logs: LogResponse[];
+  meta: PaginationMeta;
 }

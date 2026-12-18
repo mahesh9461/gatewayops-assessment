@@ -1,4 +1,3 @@
-import redis from '../config/redis';
 import { MetricsRepository } from '../repositories/metrics.repository';
 import { MetricsSummary, TimeSeriesDataPoint, ServiceDistribution, DetailedMetrics } from '../dto/metrics.dto';
 
@@ -6,17 +5,7 @@ const metricsRepo = new MetricsRepository();
 
 export class MetricsService {
   async getSummary(from?: string, to?: string): Promise<MetricsSummary> {
-    const cacheKey = `metrics:summary`;
-    const cached = await redis.get(cacheKey);
-
-    if (cached) {
-      return JSON.parse(cached);
-    }
-
-    const summary = await metricsRepo.getSummary(from, to);
-    await redis.setEx(cacheKey, 3600, JSON.stringify(summary));
-
-    return summary;
+    return await metricsRepo.getSummary(from, to);
   }
 
   async getRequestsOverTime(

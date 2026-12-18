@@ -5,8 +5,8 @@ const logsRepo = new LogsRepository();
 
 export class LogsService {
   async getLogs(params: LogsQueryParams) {
-    const page = params.page || 1;
-    const limit = params.limit || 10;
+    const page = Math.max(1, params.page || 1);
+    const limit = Math.max(1, params.limit || 10);
 
     return await logsRepo.findAll({
       ...params,
